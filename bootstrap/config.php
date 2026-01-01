@@ -7,3 +7,5 @@ $database_config = (object)[
     'dbname' => 'auth',
     'charset' => 'utf8mb4'
 ];
+
+

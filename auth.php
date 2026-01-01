@@ -24,9 +24,25 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     }
 }
 
-if(isset($_GET['action']) && $_GET['action'] == 'register'){
-    include "tpl/register-tpl.php";
+if(isset($_GET['action']) && $_GET['action'] == 'verify' && !empty( $_SESSION['email'] )){
+    if(!isUserExists($_SESSION['email'])){
+        setErrorAndRedirect('User not exists with this data!','auth.php?action=login');
+    }
+    if(isset($_SESSION['hash']) && isAliveToken($_SESSION['hash'])){
+        sendTokenByMail($_SESSION['email'],findTokenByHash($_SESSION['hash'])->token);
+    }else{
+        $tokenResult = createLoginToken();
+        sendTokenByMail($_SESSION['email'],$tokenResult['token']);
+        $_SESSION['hash'] = $tokenResult['hash'];
+    }
+    include "tpl/verify-tpl.php";
 }else{
-    include "tpl/login-tpl.php";
+    if(isset($_GET['action']) && $_GET['action'] == 'register'){
+        include "tpl/register-tpl.php";
+    }else{
+        include "tpl/login-tpl.php";
+    }
 }
+
+
 
