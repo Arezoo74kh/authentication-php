@@ -57,7 +57,7 @@ function sendTokenByMail(string $email,string|int $token):bool{
     return $phpmailer->send();
 }
 
-function changeLogginSession(string $session, string $email):bool{
+function changeLogginSession(string $email , $session = null):bool{
     global $pdo;
     $sql = " UPDATE `users` SET `session` = :session WHERE `email` = :email";
     $stmt = $pdo->prepare($sql);
@@ -91,4 +91,9 @@ function deleteExpiredTokens(): int{
     $stmt = $pdo->prepare($sql);
     $stmt->execute();
     return $stmt->rowCount();
+}
+function logout(string $email): void{
+    changeLogginSession($email);
+    setcookie('auth','',time()-60,'/');
+    redirect('auth.php');
 }
