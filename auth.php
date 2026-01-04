@@ -20,20 +20,20 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
         if(isUserExists($params['email'],$params['phone']))
             setErrorAndRedirect('User exists with this data!','auth.php?action=register');
         if(createUser($params)){
-            $_SESSION['email'] = $params['email'];
+            $_SESSION['phone'] = $params['phone'];
             redirect('auth.php?action=verify');
         }
     }
 
     if($action == 'login'){
-        if(empty($params['email']))
-            setErrorAndRedirect('Email is required!','auth.php?action=login');
-        if(!filter_var($params['email'],FILTER_VALIDATE_EMAIL))
-            setErrorAndRedirect('Enter the valid email address!','auth.php?action=login'); 
-        if(!isUserExists($params['email']))
-            setErrorAndRedirect('User Not exists with this email: <br>' . $params['email'],'auth.php?action=login');
+        if(empty($params['phone']))
+            setErrorAndRedirect('Phone is required!','auth.php?action=login');
+        if(!isUserExists($params['phone'],$params['phone']))
+            setErrorAndRedirect('User not exists with this phone!','auth.php?action=login');
+        if(!isUserExists(phone: $params['phone']))
+            setErrorAndRedirect('User Not exists with this phone: <br>' . $params['email'],'auth.php?action=login');
 
-        $_SESSION['email'] = $params['email'];
+        $_SESSION['phone'] = $params['phone'];
         redirect('auth.php?action=verify');
     }
 
@@ -41,10 +41,10 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
     $token = findTokenByHash($_SESSION['hash'])->token;
     if($token === $params['token']){
         $session = bin2hex(random_bytes(32));
-        changeLogginSession($_SESSION['email'],$session);
+        changeLogginSession($_SESSION['phone'],$session);
         setcookie('auth',$session,time() + 1728000,'/');
         deleteTokenByHash($_SESSION['hash']);
-        unset($_SESSION['hash'], $_SESSION['email']);
+        unset($_SESSION['hash'], $_SESSION['phone']);
         redirect();
     }else{
         setErrorAndRedirect('The entered Token is wrong!','auth.php?action=verify');
@@ -54,15 +54,15 @@ if($_SERVER['REQUEST_METHOD'] == 'POST'){
 }
 
 
-if(isset($_GET['action']) && $_GET['action'] == 'verify' && !empty( $_SESSION['email'] )){
-    if(!isUserExists($_SESSION['email'])){
+if(isset($_GET['action']) && $_GET['action'] == 'verify' && !empty( $_SESSION['phone'] )){
+    if(!isUserExists(phone: $_SESSION['phone'])){
         setErrorAndRedirect('User not exists with this data!','auth.php?action=login');
     }
     if(isset($_SESSION['hash']) && isAliveToken($_SESSION['hash'])){
-        sendTokenByMail($_SESSION['email'],findTokenByHash($_SESSION['hash'])->token);
+        sendTokenBySms($_SESSION['phone'],findTokenByHash($_SESSION['hash'])->token);
     }else{
         $tokenResult = createLoginToken();
-        sendTokenByMail($_SESSION['email'],$tokenResult['token']);
+        sendTokenBySms($_SESSION['phone'],$tokenResult['token']);
         $_SESSION['hash'] = $tokenResult['hash'];
     }
     include "tpl/verify-tpl.php";

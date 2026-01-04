@@ -57,11 +57,21 @@ function sendTokenByMail(string $email,string|int $token):bool{
     return $phpmailer->send();
 }
 
-function changeLogginSession(string $email , $session = null):bool{
+function sendTokenBySms(string $phone,string|int $token){
+   global $api;
+   $recepter = $phone;
+   $token2 = "";
+   $token3 = "";
+   $template = "opt";
+   $type = "sms";
+   return $api->VerifyLookup($recepter,$token,$token2,$token3,$template,$type);
+}
+
+function changeLogginSession(string $phone , $session = null):bool{
     global $pdo;
-    $sql = " UPDATE `users` SET `session` = :session WHERE `email` = :email";
+    $sql = " UPDATE `users` SET `session` = :session WHERE `phone` = :phone";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([':session' => $session,':email' => $email]);
+    $stmt->execute([':session' => $session,':phone' => $phone]);
     return $stmt->rowCount() ? true : false;
 }
 

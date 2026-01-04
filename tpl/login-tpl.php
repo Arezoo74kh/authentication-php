@@ -40,8 +40,8 @@
 
                                 <!-- Email input -->
                                 <div class="form-outline mb-4">
-                                    <input type="email" name="email" id="email" class="form-control" />
-                                    <label class="form-label" for="email">Email address</label>
+                                    <input type="text" name="phone" id="phone" class="form-control" />
+                                    <label class="form-label" for="phone">Phone number</label>
                                 </div>
 
                                 <!-- Submit button -->
