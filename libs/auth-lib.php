@@ -57,6 +57,38 @@ function sendTokenByMail(string $email,string|int $token):bool{
     return $phpmailer->send();
 }
 
-# verify
+function changeLogginSession(string $session, string $email):bool{
+    global $pdo;
+    $sql = " UPDATE `users` SET `session` = :session WHERE `email` = :email";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':session' => $session,':email' => $email]);
+    return $stmt->rowCount() ? true : false;
+}
 
-# set login session
+function deleteTokenByHash(string $hash): bool{
+    global $pdo;
+    $sql = "DELETE FROM `tokens` WHERE `hash` = :hash;";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':hash' => $hash]);
+    return $stmt->rowCount() ? true : false;
+}
+function getAuthenticateUserBySession(string $session): object|bool{
+    global $pdo;
+    $sql = "SELECT * FROM `users` WHERE `session` = :session;";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':session' => $session]);
+    return $stmt->fetch(PDO::FETCH_OBJ);
+}
+function isLoggedIn(): bool{
+    if (empty($_COOKIE['auth']))
+        return false;
+    return getAuthenticateUserBySession($_COOKIE['auth']) ? true :false;
+}
+
+function deleteExpiredTokens(): int{
+    global $pdo;
+    $sql = "DELETE FROM `tokens` WHERE expired_at < now();";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    return $stmt->rowCount();
+}
